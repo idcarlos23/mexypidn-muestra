@@ -1,0 +1,103 @@
+<!doctype html><html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Directorio de infectólogos pediatras · MexY-PIDN</title>
+<meta name="description" content="Encuentra un infectólogo pediatra de la red MexY-PIDN cerca de ti: mapa, teléfonos y cómo llegar.">
+<link rel="icon" href="../img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261124b">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<style>
+.dhero{background:linear-gradient(135deg,#0B2A5E 0%,var(--navy) 45%,var(--teal) 100%);color:#fff;padding:56px 0 46px}
+.dhero h1{font-size:clamp(30px,5vw,44px);font-weight:800}.dhero h1 span{color:var(--cyan)}
+.dhero p{font-size:18px;opacity:.92;max-width:640px;margin:14px 0 0}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 16px}
+.tools input,.tools select{font:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.tools input{flex:1 1 260px}.tools select{flex:0 1 230px}
+#mapa{height:440px;border-radius:18px;border:1px solid var(--line);z-index:1}
+.cnt{color:var(--muted);font-size:15px;margin:18px 0 6px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px;margin:8px 0 50px}
+.doc{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:8px;transition:box-shadow .2s,border-color .2s}
+.doc.hl{border-color:var(--teal);box-shadow:0 0 0 3px rgba(8,119,138,.18)}
+.doc .city{font:700 12px Montserrat,sans-serif;letter-spacing:1.2px;text-transform:uppercase;color:var(--teal)}
+.doc h3{font-size:19px;color:var(--navy)}
+.doc .ej{display:inline-block;margin-left:6px;font:700 10px Montserrat,sans-serif;letter-spacing:1px;background:#FFF4E0;color:#7A4B00;padding:3px 7px;border-radius:6px;vertical-align:middle}
+.doc .loc{font-size:15px;margin:0}.doc .loc small{display:block;color:var(--muted);font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.acts a{white-space:nowrap;display:inline-flex;align-items:center;gap:7px;font:700 14px Montserrat,sans-serif;padding:10px 14px;border-radius:24px;text-decoration:none}
+.acts .b1{background:var(--teal);color:#fff}.acts .b2{border:1.5px solid var(--line);color:var(--ink)}
+.acts svg{width:15px;height:15px}
+.alta{background:var(--bg);border-top:1px solid var(--line);padding:50px 0}
+.alta h2{color:var(--navy);font-size:28px}.alta p{color:var(--muted);max-width:700px}
+.aform{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:760px;margin-top:18px}
+.aform input{font:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.aform label.chk{grid-column:1/-1;display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--ink)}
+.aform button{grid-column:1/-1;justify-self:start;border:0;background:var(--teal);color:#fff;font:700 15px Montserrat,sans-serif;padding:13px 26px;border-radius:30px;cursor:pointer}
+.aform .msg{grid-column:1/-1;color:var(--teal);font-weight:600;display:none}
+.leaflet-popup-content{font:14px/1.45 'Source Sans 3',sans-serif;margin:12px 14px}.leaflet-popup-content b{color:var(--navy);font-size:15px}
+.leaflet-popup-content a{font-weight:700}
+@media(max-width:640px){#mapa{height:340px}.aform{grid-template-columns:1fr}.acts a{flex:1;justify-content:center}}
+</style></head><body>
+<div class="muestra">MUESTRA · directorio en preparación (los doctores marcados "Ejemplo" son ficticios)</div>
+<header><div class="wrap">
+ <a class="brand" href="../"><img src="../img/emblema.png" alt=""><b>MexY-PIDN</b></a>
+ <button id="menu" aria-label="Menú" onclick="document.querySelector('nav').classList.toggle('open')">☰</button>
+ <nav onclick="this.classList.remove('open')">
+  <a href="../#quienes">¿Quiénes somos?</a><a href="../#eventos">Eventos</a><a href="../#publicaciones">Publicaciones</a><a href="./">Directorio</a><a class="cta" href="../#unete">Únete a la red</a>
+ </nav>
+</div></header>
+<section class="dhero"><div class="wrap">
+<span class="kicker">Directorio</span>
+<h1>Encuentra un <span>infectólogo pediatra</span> cerca de ti</h1>
+<p>Integrantes de la Red de Infectólogos Pediatras Jóvenes de México que atienden consulta. Toca un pin del mapa o busca por ciudad.</p>
+</div></section>
+<main class="wrap">
+<div class="tools"><input id="q" type="search" placeholder="Buscar por nombre, ciudad u hospital" aria-label="Buscar"><select id="edo" aria-label="Estado"><option value="">Todos los estados</option></select></div>
+<div id="mapa" role="region" aria-label="Mapa de consultorios"></div>
+<p class="cnt" id="cnt"></p>
+<div class="dgrid" id="grid"></div>
+</main>
+<section class="alta" id="alta"><div class="wrap">
+<h2>¿Eres integrante de la red? Aparece en el directorio</h2>
+<p>Llena tus datos de consultorio. Solo publicamos a quien lo autoriza y después de que la mesa directiva lo revisa.</p>
+<form class="aform" onsubmit="event.preventDefault();this.querySelector('.msg').style.display='block'">
+<input placeholder="Nombre como quieres que aparezca" required><input placeholder="Ciudad y estado" required>
+<input placeholder="Hospital o clínica" required><input placeholder="Consultorio y dirección">
+<input placeholder="Teléfono del consultorio" required><input placeholder="WhatsApp para citas (opcional)">
+<label class="chk"><input type="checkbox" required> Autorizo que MexY-PIDN publique estos datos de consultorio en su directorio.</label>
+<button type="submit">Enviar mis datos</button><p class="msg">Esto es una muestra: el formulario todavía no envía datos.</p>
+</form></div></section>
+<footer><div class="wrap">
+ <div><span class="logo"><img src="../img/logo.png" alt="MexY-PIDN"></span><p style="margin-top:14px">Red de Infectólogos Pediatras Jóvenes de México.<br>Cada especialista agenda, cobra y atiende de forma independiente.</p></div>
+ <div class="legal">© 2026 MexY-PIDN · Mexican Young Pediatric Infectious Diseases Network</div>
+</div></footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+var DOCS=[{"nombre": "Dr. Carlos Augusto Gómez Ponce", "estado": "Chihuahua", "ciudad": "Ciudad Juárez", "lugar": "Centro Médico de Especialidades Unidad Sendero", "consultorio": "Consultorio B · Av. Francisco Villarreal Torres 2050", "tel": "656 690 7705", "wa": "656 372 0554", "web": "https://www.infectologia.org", "lat": 31.693, "lng": -106.38, "ejemplo": false}, {"nombre": "Dra. Nombre de Ejemplo", "estado": "Nuevo León", "ciudad": "Monterrey", "lugar": "Hospital de ejemplo", "consultorio": "Torre de consultorios, consultorio 000", "tel": "81 0000 0000", "wa": "", "web": "", "lat": 25.6866, "lng": -100.3161, "ejemplo": true}, {"nombre": "Dr. Nombre de Ejemplo", "estado": "Ciudad de México", "ciudad": "Coyoacán", "lugar": "Hospital de ejemplo", "consultorio": "Consultorio 000", "tel": "55 0000 0000", "wa": "55 0000 0000", "web": "", "lat": 19.3467, "lng": -99.1617, "ejemplo": true}, {"nombre": "Dra. Nombre de Ejemplo", "estado": "Jalisco", "ciudad": "Guadalajara", "lugar": "Hospital de ejemplo", "consultorio": "Consultorio 000", "tel": "33 0000 0000", "wa": "", "web": "", "lat": 20.6597, "lng": -103.3496, "ejemplo": true}, {"nombre": "Dr. Nombre de Ejemplo", "estado": "Yucatán", "ciudad": "Mérida", "lugar": "Hospital de ejemplo", "consultorio": "Consultorio 000", "tel": "999 000 0000", "wa": "999 000 0000", "web": "", "lat": 20.9674, "lng": -89.5926, "ejemplo": true}];
+var I={tel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>',
+pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+wa:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.1-1.3A10 10 0 1 0 12 2zm5.5 12.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1l-.9 1.2c-.2.2-.3.2-.6.1a8 8 0 0 1-4.1-3.6c-.2-.3 0-.5.1-.6l.7-1c.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5 2.4 1 2.9.8 3.4.7.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3z"/></svg>'};
+function n(s){return (s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()}
+function d(t){return t.replace(/\D/g,'')}
+function esc(s){return (s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var map=L.map('mapa',{scrollWheelZoom:false}).setView([23.6,-102.5],5);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; OpenStreetMap'}).addTo(map);
+var ic=L.divIcon({className:'',html:'<svg width="30" height="40" viewBox="0 0 30 40"><path d="M15 39s13-12.5 13-23A13 13 0 0 0 2 16c0 10.5 13 23 13 23z" fill="#08778A" stroke="#fff" stroke-width="2"/><circle cx="15" cy="15.5" r="5" fill="#fff"/></svg>',iconSize:[30,40],iconAnchor:[15,39],popupAnchor:[0,-34]});
+var grid=document.getElementById('grid'),edo=document.getElementById('edo'),q=document.getElementById('q');
+DOCS.sort(function(a,b){return a.estado.localeCompare(b.estado)||a.ciudad.localeCompare(b.ciudad)});
+Array.from(new Set(DOCS.map(function(x){return x.estado}))).sort().forEach(function(e){var o=document.createElement('option');o.value=e;o.textContent=e;edo.appendChild(o)});
+DOCS.forEach(function(x,i){
+ var maps='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.lugar+' '+x.ciudad+' '+x.estado);
+ var acts='<a class="b1" href="tel:+52'+d(x.tel)+'">'+I.tel+esc(x.tel)+'</a>'+(x.wa?'<a class="b2" href="https://wa.me/52'+d(x.wa)+'" target="_blank" rel="noopener">'+I.wa+'WhatsApp</a>':'')+'<a class="b2" href="'+maps+'" target="_blank" rel="noopener">'+I.pin+'Cómo llegar</a>';
+ var el=document.createElement('article');el.className='doc';el.id='doc'+i;
+ el.innerHTML='<span class="city">'+esc(x.ciudad)+', '+esc(x.estado)+'</span><h3>'+esc(x.nombre)+(x.ejemplo?'<span class="ej">EJEMPLO</span>':'')+'</h3><p class="loc">'+esc(x.lugar)+'<small>'+esc(x.consultorio)+'</small></p><div class="acts">'+acts+'</div>';
+ grid.appendChild(el);
+ x.el=el;x.m=L.marker([x.lat,x.lng],{icon:ic}).addTo(map).bindPopup('<b>'+esc(x.nombre)+'</b><br>'+esc(x.lugar)+'<br>'+esc(x.ciudad)+'<br><a href="tel:+52'+d(x.tel)+'">'+esc(x.tel)+'</a> · <a href="#doc'+i+'">Ver ficha</a>');
+ x.m.on('click',function(){document.querySelectorAll('.doc.hl').forEach(function(e){e.classList.remove('hl')});el.classList.add('hl')});
+});
+function go(){var t=n(q.value.trim()),e=edo.value,vis=[];DOCS.forEach(function(x){var ok=(!e||x.estado===e)&&(!t||n([x.nombre,x.ciudad,x.estado,x.lugar].join(' ')).indexOf(t)>-1);x.el.style.display=ok?'':'none';if(ok){if(!map.hasLayer(x.m))x.m.addTo(map);vis.push([x.lat,x.lng])}else map.removeLayer(x.m)});
+ document.getElementById('cnt').textContent=vis.length+(vis.length==1?' especialista':' especialistas');
+ if(vis.length==1)map.setView(vis[0],13);else if(vis.length&&(e||t))map.fitBounds(vis,{padding:[40,40],maxZoom:12});else if(vis.length)map.fitBounds(vis,{padding:[30,30]})}
+q.oninput=go;edo.onchange=go;go();
+</script></body></html>
